@@ -131,7 +131,7 @@ export class BoardView extends Component {
 
             case TileColor.Yellow:
                 return Color.YELLOW;
-
+            
             default:
                 return Color.MAGENTA;
         }

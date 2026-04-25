@@ -1,10 +1,13 @@
 import { Board } from '../models/Board';
 import { Tile, TileColor } from '../models/Tile';
+import { TileActionFactory } from '../actions/TileActionFactory';
+
 
 export class GameEngine {
 
     public board: Board;
-
+    private actionFactory =
+        new TileActionFactory();
     private nextId = 1;
     constructor(rows = 8, cols = 8) {
         this.board = new Board(rows, cols);
@@ -20,34 +23,44 @@ export class GameEngine {
                     id: this.nextId++,
                     row,
                     col,
-                    color: this.randomColor()
+                    color: this.randomColor(),
+                    kind: 'normal'
                 };
             }
         }
     }
 
-    public click(row: number, col: number) {
-        const tile = this.board.cells[row][col];
+    public getNextId(): number {
+        return this.nextId++;
+    }
+    
+    public click(
+        row: number,
+        col: number
+        ): void {
 
-        if (!tile) return;
+            const tile =
+                this.board.cells[row][col];
 
-        const group = this.findGroup(
-            row,
-            col,
-            tile.color
-        );
+            if (!tile) return;
 
-        if (group.length < 2) return;
+            const action =
+                this.actionFactory
+                    .create(tile);
 
-        for (const t of group) {
-            this.board.cells[t.row][t.col] = null;
+            action.execute(
+                this,
+                row,
+                col
+            );
+
+            this.applyGravity();
+            this.spawnNewTiles();
         }
 
-        this.applyGravity();
-        this.spawnNewTiles();
-    }
 
-    private findGroup(
+
+    public findGroup(
         startRow: number,
         startCol: number,
         color: TileColor
@@ -93,11 +106,11 @@ export class GameEngine {
         return result;
     }
 
-    private applyGravity() {
+   private applyGravity() {
 
         for (let col = 0; col < this.board.cols; col++) {
 
-            const stack: Tile[] = [];
+            let writeRow = this.board.rows - 1;
 
             for (
                 let row = this.board.rows - 1;
@@ -107,26 +120,26 @@ export class GameEngine {
                 const tile =
                     this.board.cells[row][col];
 
-                if (tile) {
-                    stack.push(tile);
-                }
-            }
+                if (!tile) continue;
 
-            for (
-                let row = this.board.rows - 1;
-                row >= 0;
-                row--
-            ) {
-                const tile =
-                    stack.shift() ?? null;
-
-                this.board.cells[row][col] =
+                this.board.cells[writeRow][col] =
                     tile;
 
-                if (tile) {
-                    tile.row = row;
-                    tile.col = col;
+                if (writeRow !== row) {
+                    this.board.cells[row][col] =
+                        null;
                 }
+
+                tile.row = writeRow;
+                tile.col = col;
+
+                writeRow--;
+            }
+
+            while (writeRow >= 0) {
+                this.board.cells[writeRow][col] =
+                    null;
+                writeRow--;
             }
         }
     }
@@ -146,7 +159,8 @@ export class GameEngine {
                     id: this.nextId++,
                     row,
                     col,
-                    color: this.randomColor()
+                    color: this.randomColor(),
+                    kind: 'normal'
                 };
             }
         }
