@@ -2,17 +2,21 @@ import {
     _decorator,
     Component,
     Prefab,
-    instantiate,
-    Vec3,
     Sprite,
-    Color,
+    SpriteFrame,
+    instantiate,
     Node,
-    tween
+    Vec3,
+    tween,
+    UITransform
 } from 'cc';
 
 import { GameEngine } from '../../core/engine/GameEngine';
-import { TileColor } from '../../core/models/Tile';
 import { TileView } from './TileView';
+import { TileSkinResolver } from '../TileSkinResolver';
+import { SkinConfig } from '../config/SkinConfig';
+
+import { BoardLayoutService } from '../layout/BoardLayoutService';
 
 const { ccclass, property } = _decorator;
 
@@ -20,120 +24,226 @@ const { ccclass, property } = _decorator;
 export class BoardView extends Component {
 
     @property(Prefab)
-    tilePrefab: Prefab = null!;
+    public tilePrefab: Prefab = null!;
 
-    private size = 68;
+    @property([SpriteFrame])
+    public colorFrames: SpriteFrame[] = [];
+
+    @property(SpriteFrame)
+    public bombFrame: SpriteFrame = null!;
+
+    @property(SpriteFrame)
+    public rocketRowFrame: SpriteFrame = null!;
+
+    @property(SpriteFrame)
+    public rocketColFrame: SpriteFrame = null!;
 
     private engine = new GameEngine();
 
-    private nodes = new Map<number, Node>();
+    private skinResolver!: TileSkinResolver;
 
-    start() {
-        this.renderBoard(true);
+    private layoutService =
+        new BoardLayoutService();
+
+    private nodes =
+        new Map<number, Node>();
+
+    private tileWidth = 0;
+    private tileHeight = 0;
+
+    private startX = 0;
+    private startY = 0;
+
+    start(): void {
+
+        const config: SkinConfig = {
+            colors: this.colorFrames,
+            bomb: this.bombFrame,
+            rocketRow: this.rocketRowFrame,
+            rocketCol: this.rocketColFrame
+        };
+
+        this.skinResolver =
+            new TileSkinResolver(config);
+
+        this.initializeLayout();
+
+        this.renderBoard();
     }
 
-    private renderBoard(first = false) {
-        const used = new Set<number>();
-        const board = this.engine.board;
+    private initializeLayout(): void {
 
-        for (let row = 0; row < board.rows; row++) {
-            for (let col = 0; col < board.cols; col++) {
+        const ui =
+            this.node.getComponent(
+                UITransform
+            )!;
 
-                const tile = board.cells[row][col];
+        const board =
+            this.engine.board;
 
-                if (!tile) continue;
+        const layout =
+            this.layoutService.build(
+                ui.width,
+                ui.height,
+                board.rows,
+                board.cols
+            );
+
+        this.tileWidth =
+            layout.tileWidth;
+
+        this.tileHeight =
+            layout.tileHeight;
+
+        this.startX =
+            layout.startX;
+
+        this.startY =
+            layout.startY;
+    }
+
+    private renderBoard(): void {
+
+        const board =
+            this.engine.board;
+
+        const used =
+            new Set<number>();
+
+        for (
+            let row = 0;
+            row < board.rows;
+            row++
+        ) {
+            for (
+                let col = 0;
+                col < board.cols;
+                col++
+            ) {
+
+                const tile =
+                    board.cells[row][col];
+
+                if (!tile) {
+                    continue;
+                }
 
                 used.add(tile.id);
 
-                let node = this.nodes.get(tile.id);
+                let node =
+                    this.nodes.get(tile.id);
 
-                const target = new Vec3(
-                    col * this.size,
-                    -row * this.size,
-                    0
-                );
+                const target =
+                    new Vec3(
+                        this.startX +
+                        col *
+                        this.tileWidth,
+
+                        this.startY -
+                        row *
+                        this.tileHeight,
+
+                        0
+                    );
 
                 if (!node) {
 
-                    node = instantiate(this.tilePrefab);
+                    node =
+                        instantiate(
+                            this.tilePrefab
+                        );
+
                     this.node.addChild(node);
 
-                    this.nodes.set(tile.id, node);
+                    this.nodes.set(
+                        tile.id,
+                        node
+                    );
 
-                    if (first) {
-                        node.setPosition(target);
-                    } else {
-                        node.setPosition(
-                            new Vec3(
-                                col * this.size,
-                                this.size * 3,
-                                0
-                            )
-                        );
-                    }
+                    node.setPosition(
+                        new Vec3(
+                            target.x,
+                            this.startY +
+                            this.tileHeight *
+                            2,
+                            0
+                        )
+                    );
+
+                    const tileView =
+                        node.getComponent(
+                            TileView
+                        )!;
+
+                    tileView.onPressed =
+                        this.onTilePressed
+                            .bind(this);
                 }
 
                 tween(node).stop();
 
                 tween(node)
-                    .to(0.2, {
-                        position: target
-                    })
+                    .to(
+                        0.18,
+                        {
+                            position:
+                                target
+                        }
+                    )
                     .start();
 
                 const sprite =
-                    node.getComponent(Sprite)!;
+                    node.getComponent(
+                        Sprite
+                    )!;
 
-                sprite.color =
-                    this.mapColor(tile.color);
+                sprite.spriteFrame =
+                    this.skinResolver
+                        .resolve(tile);
+
+                const nodeUi =
+                    node.getComponent(
+                        UITransform
+                    )!;
+
+                nodeUi.setContentSize(
+                    this.tileWidth,
+                    this.tileHeight
+                );
 
                 const tileView =
-                    node.getComponent(TileView)!;
+                    node.getComponent(
+                        TileView
+                    )!;
 
                 tileView.row = row;
                 tileView.col = col;
-                tileView.onPressed =
-                    this.onTileClick.bind(this);
             }
         }
 
-        for (const [id, node] of this.nodes) {
-
+        for (
+            const [id, node]
+            of this.nodes
+        ) {
             if (!used.has(id)) {
+
                 node.destroy();
+
                 this.nodes.delete(id);
             }
         }
     }
 
-    private onTileClick(
+    private onTilePressed(
         row: number,
         col: number
-    ) {
-        this.engine.click(row, col);
+    ): void {
+
+        this.engine.click(
+            row,
+            col
+        );
+
         this.renderBoard();
-    }
-
-    private mapColor(
-        color: TileColor
-    ): Color {
-
-        switch (color) {
-
-            case TileColor.Red:
-                return Color.RED;
-
-            case TileColor.Blue:
-                return Color.BLUE;
-
-            case TileColor.Green:
-                return Color.GREEN;
-
-            case TileColor.Yellow:
-                return Color.YELLOW;
-            
-            default:
-                return Color.MAGENTA;
-        }
     }
 }

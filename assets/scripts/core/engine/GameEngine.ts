@@ -9,7 +9,7 @@ export class GameEngine {
     private actionFactory =
         new TileActionFactory();
     private nextId = 1;
-    constructor(rows = 8, cols = 8) {
+    constructor(rows = 16, cols = 16) {
         this.board = new Board(rows, cols);
         this.generate();
     }
