@@ -17,7 +17,7 @@ export class SpecialTileFactory {
                 id,
                 row,
                 col,
-                color,
+                color: null,
                 kind: 'rocketRow'
             };
         }
@@ -26,7 +26,7 @@ export class SpecialTileFactory {
                 id,
                 row,
                 col,
-                color,
+                color: null,
                 kind: 'bomb'
             };
         }

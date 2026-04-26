@@ -31,10 +31,13 @@ implements ITileAction {
                 ) {
                     continue;
                 }
-
-                engine.board.cells[r][c] =
-                    null;
+                
+                if(engine.board.cells[r][c].kind === 'normal') {
+                    engine.board.cells[r][c] =
+                        null;
+                }
             }
         }
+        engine.board.cells[row][col] = null;
     }
 }
