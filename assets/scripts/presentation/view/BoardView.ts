@@ -10,8 +10,8 @@ import {
     tween
 } from 'cc';
 
-import { GameEngine } from '../core/engine/GameEngine';
-import { TileColor } from '../core/models/Tile';
+import { GameEngine } from '../../core/engine/GameEngine';
+import { TileColor } from '../../core/models/Tile';
 import { TileView } from './TileView';
 
 const { ccclass, property } = _decorator;

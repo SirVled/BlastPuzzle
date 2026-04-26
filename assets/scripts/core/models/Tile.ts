@@ -8,7 +8,8 @@ export enum TileColor {
 
 export type TileKind =
     | 'normal'
-    | 'bomb';
+    | 'bomb'
+    | 'rocketRow';
 
 export interface Tile {
     id: number;

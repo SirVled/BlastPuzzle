@@ -10,9 +10,18 @@ export class SpecialTileFactory {
         color: TileColor,
         id: number
     ): Tile | null {
-
-        if (groupSize >= 5) {
-            console.log("createBomb!!!!!!")
+        console.log(groupSize);
+        if (groupSize >= 7) {
+            console.log(groupSize);
+            return {
+                id,
+                row,
+                col,
+                color,
+                kind: 'rocketRow'
+            };
+        }
+        else if(groupSize >= 5) {
             return {
                 id,
                 row,
@@ -21,7 +30,6 @@ export class SpecialTileFactory {
                 kind: 'bomb'
             };
         }
-
         return null;
     }
 }

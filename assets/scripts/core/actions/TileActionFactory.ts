@@ -1,6 +1,7 @@
 import { ITileAction } from './ITileAction';
 import { BombAction } from './BombAction';
 import { NormalBlastAction } from './NormalBlastAction';
+import { RocketRowAction } from './RocketRowAction';
 import { Tile } from '../models/Tile';
 
 export class TileActionFactory {
@@ -9,10 +10,15 @@ export class TileActionFactory {
         tile: Tile
     ): ITileAction {
 
-        if (tile.kind === 'bomb') {
-            return new BombAction();
-        }
+        switch (tile.kind) {
+            case 'bomb':
+                return new BombAction();
+            case 'rocketRow':
+                return new RocketRowAction();
 
-        return new NormalBlastAction();
+            default:
+                return new NormalBlastAction();
+        }
+   
     }
 }
