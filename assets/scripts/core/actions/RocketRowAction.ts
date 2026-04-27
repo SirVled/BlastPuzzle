@@ -1,12 +1,8 @@
 import { ITileAction } from './ITileAction';
 import { GameEngine } from '../engine/GameEngine';
-import { SpecialTileActivator } from '../actions/SpecialTileActivator';
 
 export class RocketRowAction
 implements ITileAction {
-
-    private activator =
-        new SpecialTileActivator();
 
     execute(
         engine: GameEngine,
@@ -14,8 +10,8 @@ implements ITileAction {
         col: number
     ): void {
 
-        const targets:
-        { row:number; col:number }[] = [];
+        engine.board.cells[row][col] =
+            null;
 
         for (
             let c = 0;
@@ -23,34 +19,23 @@ implements ITileAction {
             c++
         ) {
 
-            if (row > 0) {
-                targets.push({
-                    row: row - 1,
-                    col: c
-                });
-            }
+            const tile =
+                engine.board.cells[row][c];
 
-            targets.push({
-                row,
-                col: c
-            });
+            if (!tile) {
+                continue;
+            }
 
             if (
-                row <
-                engine.board.rows - 1
+                tile.kind === 'normal'
             ) {
-                targets.push({
-                    row: row + 1,
-                    col: c
-                });
+                engine.board.cells[row][c] =
+                    null;
+                continue;
             }
-        }
 
-        for (const t of targets) {
-            this.activator.activate(
-                engine,
-                t.row,
-                t.col
+            engine.enqueueSpecial(
+                tile.id
             );
         }
     }

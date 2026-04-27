@@ -1,153 +1,248 @@
 import { Board } from '../models/Board';
-import { Tile, TileColor } from '../models/Tile';
+import { Tile } from '../models/Tile';
+import { TileColor } from '../models/Tile';
 import { TileActionFactory } from '../actions/TileActionFactory';
-
 
 export class GameEngine {
 
     public board: Board;
+
+    private nextId = 1;
+
     private actionFactory =
         new TileActionFactory();
-    private nextId = 1;
-    constructor(rows = 10, cols = 10) {
-        this.board = new Board(rows, cols);
-        this.generate();
+
+    private pendingSpecials:
+        number[] = [];
+
+    constructor() {
+
+        this.board = {
+            rows: 10,
+            cols: 10,
+            cells: []
+        };
+
+        this.createBoard();
     }
 
-    private generate() {
+    private createBoard(): void {
 
-        for (let row = 0; row < this.board.rows; row++) {
-            for (let col = 0; col < this.board.cols; col++) {
+        for (
+            let row = 0;
+            row < this.board.rows;
+            row++
+        ) {
+
+            this.board.cells[row] = [];
+
+            for (
+                let col = 0;
+                col < this.board.cols;
+                col++
+            ) {
 
                 this.board.cells[row][col] = {
                     id: this.nextId++,
                     row,
                     col,
-                    color: this.randomColor(),
+                    color:
+                        this.randomColor(),
                     kind: 'normal'
                 };
             }
         }
     }
 
-    public getNextId(): number {
-        return this.nextId++;
-    }
-    
     public click(
         row: number,
         col: number
-        ): void {
+    ): void {
 
-            const tile =
-                this.board.cells[row][col];
-            console.log(tile.kind);
-            if (!tile) return;
+        const tile =
+            this.board.cells[row][col];
 
-            const action =
-                this.actionFactory
-                    .create(tile);
-
-            action.execute(
-                this,
-                row,
-                col
-            );
-
-            this.applyGravity();
-            this.spawnNewTiles();
+        if (!tile) {
+            return;
         }
 
+        if (
+            tile.kind !== 'normal'
+        ) {
 
+            this.enqueueSpecial(
+                tile.id
+            );
 
-    public findGroup(
-        startRow: number,
-        startCol: number,
-        color: TileColor
-    ): Tile[] {
+            return;
+        }
 
-        const result: Tile[] = [];
-        const visited = new Set<string>();
+        const action =
+            this.actionFactory
+                .create(tile);
 
-        const dfs = (row: number, col: number) => {
+        action.execute(
+            this,
+            row,
+            col
+        );
 
-            if (
-                row < 0 ||
-                col < 0 ||
-                row >= this.board.rows ||
-                col >= this.board.cols
-            ) {
-                return;
-            }
+        this.applyGravity();
 
-            const key = `${row}_${col}`;
-
-            if (visited.has(key)) return;
-
-            visited.add(key);
-
-            const tile =
-                this.board.cells[row][col];
-
-            if (!tile) return;
-
-            if (tile.color !== color) return;
-
-            result.push(tile);
-
-            dfs(row + 1, col);
-            dfs(row - 1, col);
-            dfs(row, col + 1);
-            dfs(row, col - 1);
-        };
-
-        dfs(startRow, startCol);
-
-        return result;
+        this.spawnNewTiles();
     }
 
-   private applyGravity() {
+    public resolveSpecial(
+        row: number,
+        col: number
+    ): void {
 
-        for (let col = 0; col < this.board.cols; col++) {
+        const tile =
+            this.board.cells[row][col];
 
-            let writeRow = this.board.rows - 1;
+        if (!tile) {
+            return;
+        }
 
+        const action =
+            this.actionFactory
+                .create(tile);
+
+        action.execute(
+            this,
+            row,
+            col
+        );
+    }
+
+    public enqueueSpecial(
+        id: number
+    ): void {
+
+        this.pendingSpecials.push(
+            id
+        );
+    }
+
+    public dequeueSpecial():
+        number | null {
+
+        if (
+            this.pendingSpecials.length === 0
+        ) {
+            return null;
+        }
+
+        return this.pendingSpecials.shift()!;
+    }
+
+    public findTileById(
+        id: number
+    ): {
+        row: number;
+        col: number;
+    } | null {
+
+        for (
+            let row = 0;
+            row < this.board.rows;
+            row++
+        ) {
             for (
-                let row = this.board.rows - 1;
-                row >= 0;
-                row--
+                let col = 0;
+                col < this.board.cols;
+                col++
             ) {
+
                 const tile =
                     this.board.cells[row][col];
 
-                if (!tile) continue;
+                if (
+                    tile &&
+                    tile.id === id
+                ) {
+                    return {
+                        row,
+                        col
+                    };
+                }
+            }
+        }
 
-                this.board.cells[writeRow][col] =
-                    tile;
+        return null;
+    }
 
-                if (writeRow !== row) {
+    public applyGravity(): void {
+
+        for (
+            let col = 0;
+            col < this.board.cols;
+            col++
+        ) {
+
+            let writeRow =
+                this.board.rows - 1;
+
+            for (
+                let row =
+                    this.board.rows - 1;
+                row >= 0;
+                row--
+            ) {
+
+                const tile =
+                    this.board.cells[row][col];
+
+                if (!tile) {
+                    continue;
+                }
+
+                this.board.cells[
+                    writeRow
+                ][col] = tile;
+
+                if (
+                    writeRow !== row
+                ) {
+
                     this.board.cells[row][col] =
                         null;
                 }
 
-                tile.row = writeRow;
-                tile.col = col;
+                tile.row =
+                    writeRow;
+
+                tile.col =
+                    col;
 
                 writeRow--;
             }
 
-            while (writeRow >= 0) {
-                this.board.cells[writeRow][col] =
-                    null;
+            while (
+                writeRow >= 0
+            ) {
+
+                this.board.cells[
+                    writeRow
+                ][col] = null;
+
                 writeRow--;
             }
         }
     }
 
-    private spawnNewTiles() {
+    public spawnNewTiles(): void {
 
-        for (let row = 0; row < this.board.rows; row++) {
-            for (let col = 0; col < this.board.cols; col++) {
+        for (
+            let row = 0;
+            row < this.board.rows;
+            row++
+        ) {
+            for (
+                let col = 0;
+                col < this.board.cols;
+                col++
+            ) {
 
                 if (
                     this.board.cells[row][col]
@@ -159,14 +254,109 @@ export class GameEngine {
                     id: this.nextId++,
                     row,
                     col,
-                    color: this.randomColor(),
+                    color:
+                        this.randomColor(),
                     kind: 'normal'
                 };
             }
         }
     }
 
-    private randomColor(): TileColor {
-        return Math.floor(Math.random() * 5) as TileColor;
+    public findGroup(
+        startRow: number,
+        startCol: number,
+        color: TileColor
+    ): Tile[] {
+
+        const result:
+            Tile[] = [];
+
+        const visited =
+            new Set<string>();
+
+        const dfs = (
+            row: number,
+            col: number
+        ) => {
+
+            if (
+                row < 0 ||
+                col < 0 ||
+                row >= this.board.rows ||
+                col >= this.board.cols
+            ) {
+                return;
+            }
+
+            const key =
+                `${row}_${col}`;
+
+            if (
+                visited.has(key)
+            ) {
+                return;
+            }
+
+            visited.add(
+                key
+            );
+
+            const tile =
+                this.board.cells[row][col];
+
+            if (!tile) {
+                return;
+            }
+
+            if (
+                tile.color !== color
+            ) {
+                return;
+            }
+
+            result.push(
+                tile
+            );
+
+            dfs(
+                row + 1,
+                col
+            );
+
+            dfs(
+                row - 1,
+                col
+            );
+
+            dfs(
+                row,
+                col + 1
+            );
+
+            dfs(
+                row,
+                col - 1
+            );
+        };
+
+        dfs(
+            startRow,
+            startCol
+        );
+
+        return result;
+    }
+
+    public getNextId(): number {
+
+        return this.nextId++;
+    }
+
+    private randomColor():
+        TileColor {
+
+        return Math.floor(
+            Math.random() * 5
+        ) as TileColor;
     }
 }

@@ -1,7 +1,10 @@
 import { GameEngine } from '../engine/GameEngine';
 import { TileActionFactory } from '../actions/TileActionFactory';
+import { ITileAction } from '../actions/ITileAction';
 
 export class SpecialTileActivator {
+
+    public static queueAction: ITileAction[] = []
 
     private factory =
         new TileActionFactory();
@@ -9,7 +12,8 @@ export class SpecialTileActivator {
     public activate(
         engine: GameEngine,
         row: number,
-        col: number
+        col: number,
+        hasChainReaction = false
     ): void {
 
         const tile =
@@ -31,10 +35,15 @@ export class SpecialTileActivator {
         const action =
             this.factory.create(tile);
 
+        /*
         action.execute(
             engine,
             row,
             col
         );
+        */
+        if(hasChainReaction) {
+            SpecialTileActivator.queueAction.push(action);
+        }
     }
 }

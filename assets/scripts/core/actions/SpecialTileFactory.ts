@@ -1,5 +1,4 @@
 import { Tile } from '../models/Tile';
-import { TileColor } from '../models/Tile';
 
 export class SpecialTileFactory {
 

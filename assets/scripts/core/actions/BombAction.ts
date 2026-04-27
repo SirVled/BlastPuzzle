@@ -1,12 +1,8 @@
 import { ITileAction } from './ITileAction';
 import { GameEngine } from '../engine/GameEngine';
-import { SpecialTileActivator } from '../actions/SpecialTileActivator';
 
 export class BombAction
 implements ITileAction {
-
-    private activator =
-        new SpecialTileActivator();
 
     execute(
         engine: GameEngine,
@@ -16,8 +12,8 @@ implements ITileAction {
 
         const radius = 1;
 
-        const targets:
-        { row: number; col: number }[] = [];
+        engine.board.cells[row][col] =
+            null;
 
         for (
             let r = row - radius;
@@ -39,20 +35,25 @@ implements ITileAction {
                     continue;
                 }
 
-                targets.push({
-                    row: r,
-                    col: c
-                });
+                const tile =
+                    engine.board.cells[r][c];
+
+                if (!tile) {
+                    continue;
+                }
+
+                if (
+                    tile.kind === 'normal'
+                ) {
+                    engine.board.cells[r][c] =
+                        null;
+                    continue;
+                }
+
+                engine.enqueueSpecial(
+                    tile.id
+                );
             }
-        }
-
-        for (const t of targets) {
-
-            this.activator.activate(
-                engine,
-                t.row,
-                t.col
-            );
         }
     }
 }

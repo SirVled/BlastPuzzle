@@ -6,6 +6,4 @@ export interface SkinConfig {
     bomb: SpriteFrame;
 
     rocketRow: SpriteFrame;
-
-    rocketCol: SpriteFrame;
 }
