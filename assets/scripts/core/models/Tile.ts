@@ -3,7 +3,9 @@ export enum TileColor {
     Blue,
     Green,
     Yellow,
-    Purple
+    Purple,
+    
+    Special
 }
 
 export type TileKind =

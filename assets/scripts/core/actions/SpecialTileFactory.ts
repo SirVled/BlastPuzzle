@@ -7,12 +7,10 @@ export class SpecialTileFactory {
         groupSize: number,
         row: number,
         col: number,
-        color: TileColor,
         id: number
     ): Tile | null {
-        console.log(groupSize);
+
         if (groupSize >= 7) {
-            console.log(groupSize);
             return {
                 id,
                 row,

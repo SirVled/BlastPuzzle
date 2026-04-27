@@ -3,23 +3,24 @@ import { BoardLayout } from './BoardLayout';
 export class BoardLayoutService {
 
     public build(
-        canvasWidth: number,
-        canvasHeight: number,
+        screenWidth: number,
+        screenHeight: number,
         rows: number,
-        cols: number,
-        padding = 20
+        cols: number
     ): BoardLayout {
 
-        const availableWidth =
-            canvasWidth - padding * 2;
+        const usableWidth =
+            screenWidth * 0.9;
 
-        const availableHeight =
-            canvasHeight - padding * 2;
+        const usableHeight =
+            screenHeight * 0.9;
 
         const tileSize =
-            Math.min(
-                availableWidth / cols,
-                availableHeight / rows
+            Math.floor(
+                Math.min(
+                    usableWidth / cols,
+                    usableHeight / rows
+                )
             );
 
         const boardWidth =
@@ -29,18 +30,20 @@ export class BoardLayoutService {
             tileSize * rows;
 
         const startX =
-            -boardWidth / 2 +
+            -(cols - 1) *
             tileSize / 2;
 
         const startY =
-            boardHeight / 2 -
+            (rows - 1) *
             tileSize / 2;
 
         return {
             tileWidth: tileSize,
             tileHeight: tileSize,
             startX,
-            startY
+            startY,
+            boardWidth,
+            boardHeight
         };
     }
 }

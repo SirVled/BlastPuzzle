@@ -9,7 +9,7 @@ export class GameEngine {
     private actionFactory =
         new TileActionFactory();
     private nextId = 1;
-    constructor(rows = 16, cols = 16) {
+    constructor(rows = 10, cols = 10) {
         this.board = new Board(rows, cols);
         this.generate();
     }
@@ -41,7 +41,7 @@ export class GameEngine {
 
             const tile =
                 this.board.cells[row][col];
-
+            console.log(tile.kind);
             if (!tile) return;
 
             const action =

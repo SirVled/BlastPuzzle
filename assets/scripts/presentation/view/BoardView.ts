@@ -15,7 +15,6 @@ import { GameEngine } from '../../core/engine/GameEngine';
 import { TileView } from './TileView';
 import { TileSkinResolver } from '../TileSkinResolver';
 import { SkinConfig } from '../config/SkinConfig';
-
 import { BoardLayoutService } from '../layout/BoardLayoutService';
 
 const { ccclass, property } = _decorator;
@@ -53,6 +52,8 @@ export class BoardView extends Component {
 
     private startX = 0;
     private startY = 0;
+
+    private isBusy = false;
 
     start(): void {
 
@@ -164,11 +165,32 @@ export class BoardView extends Component {
                         new Vec3(
                             target.x,
                             this.startY +
-                            this.tileHeight *
-                            2,
+                            this.tileHeight * 3,
                             0
                         )
                     );
+
+                    node.setScale(
+                        new Vec3(
+                            0,
+                            0,
+                            1
+                        )
+                    );
+
+                    tween(node)
+                        .to(
+                            0.18,
+                            {
+                                scale:
+                                    new Vec3(
+                                        1,
+                                        1,
+                                        1
+                                    )
+                            }
+                        )
+                        .start();
 
                     const tileView =
                         node.getComponent(
@@ -184,7 +206,25 @@ export class BoardView extends Component {
 
                 tween(node)
                     .to(
-                        0.18,
+                        0.16,
+                        {
+                            position:
+                                target
+                        }
+                    )
+                    .to(
+                        0.06,
+                        {
+                            position:
+                                new Vec3(
+                                    target.x,
+                                    target.y + 6,
+                                    0
+                                )
+                        }
+                    )
+                    .to(
+                        0.05,
                         {
                             position:
                                 target
@@ -227,17 +267,343 @@ export class BoardView extends Component {
         ) {
             if (!used.has(id)) {
 
+                this.destroyAnimated(
+                    id,
+                    node
+                );
+            }
+        }
+    }
+
+    private destroyAnimated(
+        id: number,
+        node: Node
+    ): void {
+
+        tween(node)
+            .to(
+                0.15,
+                {
+                    scale:
+                        new Vec3(
+                            0,
+                            0,
+                            1
+                        )
+                }
+            )
+            .call(() => {
+
                 node.destroy();
 
                 this.nodes.delete(id);
-            }
+
+            })
+            .start();
+    }
+
+    private playBoardShake(): void {
+
+        const start =
+            this.node.position.clone();
+
+        tween(this.node)
+            .to(
+                0.03,
+                {
+                    position:
+                        new Vec3(
+                            start.x - 8,
+                            start.y,
+                            0
+                        )
+                }
+            )
+            .to(
+                0.03,
+                {
+                    position:
+                        new Vec3(
+                            start.x + 8,
+                            start.y,
+                            0
+                        )
+                }
+            )
+            .to(
+                0.03,
+                {
+                    position: start
+                }
+            )
+            .start();
+    }
+
+    private playBombAnimation(
+        node: Node,
+        done: () => void
+    ): void {
+
+        tween(node)
+            .to(
+                0.12,
+                {
+                    scale:
+                        new Vec3(
+                            1.25,
+                            1.25,
+                            1
+                        )
+                }
+            )
+            .to(
+                0.08,
+                {
+                    scale:
+                        new Vec3(
+                            0,
+                            0,
+                            1
+                        )
+                }
+            )
+            .call(done)
+            .start();
+
+        this.playBoardShake();
+    }
+
+    private playRocketHitFlash(
+        row: number,
+        col: number
+    ): void {
+
+        const tile =
+            this.engine.board.cells[row][col];
+
+        if (!tile) {
+            return;
         }
+
+        const node =
+            this.nodes.get(tile.id);
+
+        if (!node) {
+            return;
+        }
+
+        tween(node)
+            .to(
+                0.05,
+                {
+                    scale:
+                        new Vec3(
+                            1.2,
+                            1.2,
+                            1
+                        )
+                }
+            )
+            .to(
+                0.05,
+                {
+                    scale:
+                        new Vec3(
+                            1,
+                            1,
+                            1
+                        )
+                }
+            )
+            .start();
+    }
+
+    private playRocketRowAnimation(
+        row: number,
+        done: () => void
+    ): void {
+
+        const rocket =
+            instantiate(
+                this.tilePrefab
+            );
+
+        this.node.addChild(
+            rocket
+        );
+
+        const sprite =
+            rocket.getComponent(
+                Sprite
+            )!;
+
+        sprite.spriteFrame =
+            this.rocketRowFrame;
+
+        const y =
+            this.startY -
+            row *
+            this.tileHeight;
+
+        const startX =
+            this.startX -
+            this.tileWidth * 2;
+
+        const endX =
+            this.startX +
+            this.tileWidth *
+            this.engine.board.cols +
+            this.tileWidth * 2;
+
+        rocket.setPosition(
+            new Vec3(
+                startX,
+                y,
+                0
+            )
+        );
+
+        const ui =
+            rocket.getComponent(
+                UITransform
+            )!;
+
+        ui.setContentSize(
+            this.tileWidth,
+            this.tileHeight
+        );
+
+        let passedCol = -1;
+
+        this.playBoardShake();
+
+        tween(rocket)
+            .to(
+                0.32,
+                {
+                    position:
+                        new Vec3(
+                            endX,
+                            y,
+                            0
+                        )
+                },
+                {
+                    onUpdate: () => {
+
+                        const x =
+                            rocket.position.x;
+
+                        const col =
+                            Math.floor(
+                                (x - this.startX) /
+                                this.tileWidth
+                            );
+
+                        if (
+                            col !== passedCol &&
+                            col >= 0 &&
+                            col <
+                            this.engine.board.cols
+                        ) {
+
+                            passedCol = col;
+
+                            this.playRocketHitFlash(
+                                row,
+                                col
+                            );
+                        }
+                    }
+                }
+            )
+            .call(() => {
+
+                rocket.destroy();
+
+                done();
+            })
+            .start();
     }
 
     private onTilePressed(
         row: number,
         col: number
     ): void {
+
+        if (this.isBusy) {
+            return;
+        }
+
+        const tile =
+            this.engine.board
+                .cells[row][col];
+
+        if (!tile) {
+            return;
+        }
+
+        const node =
+            this.nodes.get(
+                tile.id
+            );
+
+        if (
+            tile.kind === 'bomb' &&
+            node
+        ) {
+
+            this.isBusy = true;
+
+            this.playBombAnimation(
+                node,
+                () => {
+
+                    this.engine.click(
+                        row,
+                        col
+                    );
+
+                    this.renderBoard();
+
+                    this.isBusy = false;
+                }
+            );
+
+            return;
+        }
+
+        if (
+            tile.kind === 'rocketRow'
+        ) {
+
+            if (node) {
+                node.destroy();
+
+                this.nodes.delete(
+                    tile.id
+                );
+            }
+
+            this.isBusy = true;
+
+            this.playRocketRowAnimation(
+                row,
+                () => {
+
+                    this.engine.click(
+                        row,
+                        col
+                    );
+
+                    this.renderBoard();
+
+                    this.isBusy = false;
+                }
+            );
+
+            return;
+        }
 
         this.engine.click(
             row,

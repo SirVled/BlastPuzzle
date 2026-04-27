@@ -34,7 +34,6 @@ implements ITileAction {
                 group.length,
                 row,
                 col,
-                tile.color,
                 engine.getNextId()
             );
 
