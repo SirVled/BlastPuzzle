@@ -53,7 +53,7 @@ export class RocketRowAnimator {
 
                         const col =
                             Math.floor(
-                                (x - startX) /
+                                (startX) /
                                 tileWidth
                             );
 

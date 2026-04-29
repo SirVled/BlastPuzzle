@@ -35,8 +35,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 102.961,
-      "y": 7.997,
+      "x": 0,
+      "y": 0,
       "z": 0
     },
     "_lrot": {
@@ -76,8 +76,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 40,
-      "height": 40
+      "width": 20,
+      "height": 20
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -88,7 +88,25 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "4dieFDiptDgYEl1ZaM+Pfs"
+    "fileId": "e7YhKikVhI4bOM+ygGLI9n"
+  },
+  {
+    "__type__": "b5078s66W1MKbsV9qKf9smH",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 5
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "97qzeDDpFDfrEZQw86U72o"
   },
   {
     "__type__": "cc.Sprite",
@@ -100,7 +118,7 @@
     },
     "_enabled": true,
     "__prefab": {
-      "__id__": 5
+      "__id__": 7
     },
     "_customMaterial": null,
     "_srcBlendFactor": 2,
@@ -113,12 +131,12 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "20835ba4-6145-4fbc-a58a-051ce700aa3e@f9941",
+      "__uuid__": "b730527c-3233-41c2-aaf7-7cdab58f9749@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
     "_fillType": 0,
-    "_sizeMode": 0,
+    "_sizeMode": 1,
     "_fillCenter": {
       "__type__": "cc.Vec2",
       "x": 0,
@@ -133,25 +151,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "89gWoqaSFJVJWGubfoHDwj"
-  },
-  {
-    "__type__": "b5078s66W1MKbsV9qKf9smH",
-    "_name": "",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "node": {
-      "__id__": 1
-    },
-    "_enabled": true,
-    "__prefab": {
-      "__id__": 7
-    },
-    "_id": ""
-  },
-  {
-    "__type__": "cc.CompPrefabInfo",
-    "fileId": "cfwpNluJhKzbY+Z21OEEnx"
+    "fileId": "d8x6YEAjJPGpP8B8TUTtH/"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -161,7 +161,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "1c752penRLb7Fx0dAsL9WF",
+    "fileId": "3fYW4jiRZDMIZM/mjw2Gbo",
     "instance": null,
     "targetOverrides": null
   }

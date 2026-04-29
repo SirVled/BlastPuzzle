@@ -232,13 +232,12 @@ export class BoardRenderer {
         const endX =
             this.startX +
             this.tileWidth *
-            this.engine.board.cols +
-            this.tileWidth * 2;
+            this.engine.board.cols
 
         this.rocketAnimator.play(
             rocket,
             row,
-            -800,
+            this.startX,
             endX,
             y,
             this.engine.board.cols,

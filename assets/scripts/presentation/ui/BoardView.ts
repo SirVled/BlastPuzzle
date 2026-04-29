@@ -2,7 +2,8 @@ import {
     _decorator,
     Component,
     Node,
-    SpriteFrame
+    SpriteFrame,
+    Prefab
 } from 'cc';
 
 import { GameEngine } from '../../core/engine/GameEngine';
@@ -14,7 +15,7 @@ const { ccclass, property } = _decorator;
 @ccclass('BoardView')
 export class BoardView extends Component {
 
-    @property(Node)
+    @property(Prefab)
     public tilePrefab: Node = null!;
 
     @property([SpriteFrame])
