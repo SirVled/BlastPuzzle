@@ -4,16 +4,13 @@ import { ITileAction } from '../actions/ITileAction';
 
 export class SpecialTileActivator {
 
-    public static queueAction: ITileAction[] = []
-
     private factory =
         new TileActionFactory();
 
     public activate(
         engine: GameEngine,
         row: number,
-        col: number,
-        hasChainReaction = false
+        col: number
     ): void {
 
         const tile =
@@ -42,8 +39,5 @@ export class SpecialTileActivator {
             col
         );
         */
-        if(hasChainReaction) {
-            SpecialTileActivator.queueAction.push(action);
-        }
     }
 }

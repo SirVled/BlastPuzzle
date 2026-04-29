@@ -5,6 +5,7 @@ import {
     UITransform,
     Vec3,
     instantiate,
+    Prefab,
     tween
 } from 'cc';
 
@@ -53,7 +54,7 @@ export class BoardRenderer {
 
     constructor(
         private root: Node,
-        private tilePrefab: Node,
+        private tilePrefab: Prefab,
         colors: SpriteFrame[],
         bomb: SpriteFrame,
         rocketRow: SpriteFrame,

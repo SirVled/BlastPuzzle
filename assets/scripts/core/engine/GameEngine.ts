@@ -1,5 +1,5 @@
 import { Board } from '../models/Board';
-import { Tile } from '../models/Tile';
+import { Tile, TileKind } from '../models/Tile';
 import { TileColor } from '../models/Tile';
 import { TileActionFactory } from '../actions/TileActionFactory';
 
@@ -8,6 +8,13 @@ export class GameEngine {
     public board: Board;
 
     private nextId = 1;
+
+    public moves = 40;
+
+    public targetScore = 500;
+
+    public score = 0;
+
 
     private actionFactory =
         new TileActionFactory();
@@ -41,14 +48,17 @@ export class GameEngine {
                 col < this.board.cols;
                 col++
             ) {
-
+                const kind = this.randomKind();
+                let color : TileColor = null
+                if( kind == 'normal') {
+                    color = this.randomColor();
+                }
                 this.board.cells[row][col] = {
                     id: this.nextId++,
                     row,
                     col,
-                    color:
-                        this.randomColor(),
-                    kind: 'normal'
+                    color: color,
+                    kind: kind
                 };
             }
         }
@@ -59,9 +69,15 @@ export class GameEngine {
         col: number
     ): void {
 
+        console.log(row, col)
+        if (this.moves <= 0) {
+            return;
+        }
+        
         const tile =
             this.board.cells[row][col];
 
+        console.log(tile)
         if (!tile) {
             return;
         }
@@ -69,23 +85,37 @@ export class GameEngine {
         if (
             tile.kind !== 'normal'
         ) {
-
+            console.log(tile.kind)
             this.enqueueSpecial(
                 tile.id
             );
-
+            this.moves--;
             return;
-        }
+        } 
 
         const action =
             this.actionFactory
                 .create(tile);
+
+        const points = action.checkScore(
+            this,
+            row,
+            col
+        );
+
+        console.log(points)
+
+        if(points > 0) {
+            this.addScore(points)
+            this.moves--;
+        }
 
         action.execute(
             this,
             row,
             col
         );
+
 
         this.applyGravity();
 
@@ -104,15 +134,29 @@ export class GameEngine {
             return;
         }
 
+        
         const action =
-            this.actionFactory
-                .create(tile);
+        this.actionFactory
+            .create(tile);
 
-        action.execute(
+        const points = action.checkScore(
             this,
             row,
             col
         );
+
+        console.log(points)
+        
+        if(points > 0) {
+            this.addScore(points)
+        }
+
+        action.execute(
+                this,
+                row,
+                col
+            );
+
     }
 
     public enqueueSpecial(
@@ -347,6 +391,18 @@ export class GameEngine {
         return result;
     }
 
+    public addScore(groupSize: number): void {
+        this.score += groupSize;
+    }
+
+    public isWin(): boolean {
+        return this.score >= this.targetScore;
+    }
+
+    public isLose(): boolean {
+        return this.moves <= 0;
+    }
+
     public getNextId(): number {
 
         return this.nextId++;
@@ -358,5 +414,20 @@ export class GameEngine {
         return Math.floor(
             Math.random() * 5
         ) as TileColor;
+    }
+
+    private randomKind(): TileKind {
+
+        const roll = Math.random();
+
+        if (roll < 0.10) {
+            return 'bomb';       // 10%
+        }
+
+        if (roll < 0.17) {
+            return 'rocketRow';  // 7%
+        }
+
+        return 'normal';         // 83%
     }
 }

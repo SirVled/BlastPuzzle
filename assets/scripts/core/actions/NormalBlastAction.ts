@@ -50,4 +50,27 @@ implements ITileAction {
                 reward;
         }
     }
+
+    checkScore
+    (
+        engine: GameEngine, 
+        row: number, 
+        col: number
+    ): number {
+         const tile =
+            engine.board.cells[row][col];
+
+        if (!tile) return 0;
+
+         const group =
+            engine.findGroup(
+                row,
+                col,
+                tile.color
+            );
+
+        if (group.length < 2) return 0;
+
+        return group.length;
+    }
 }

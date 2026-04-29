@@ -7,7 +7,8 @@ export class BoardInputHandler {
 
     constructor(
         private engine: GameEngine,
-        private renderer: BoardRenderer
+        private renderer: BoardRenderer,
+        private handleScoreHud: () => void
     ) {}
 
     public async onTilePressed(
@@ -35,7 +36,10 @@ export class BoardInputHandler {
 
             case 'bomb':
             case 'rocketRow':
-                this.engine.enqueueSpecial(tile.id);
+                this.engine.click(
+                    row,
+                    col
+                );
                 await this.processQueue();
                 this.isBusy = false;
                 return;
@@ -118,6 +122,8 @@ export class BoardInputHandler {
             this.engine.spawnNewTiles();
 
             this.renderer.render();
+            
+            this.handleScoreHud();
         }
     }
 }

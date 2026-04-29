@@ -9,6 +9,7 @@ import {
 import { GameEngine } from '../../core/engine/GameEngine';
 import { BoardRenderer } from './BoardRenderer';
 import { BoardInputHandler } from './BoardInputHandler';
+import { TopHudView } from '../ui/TopHudView';
 
 const { ccclass, property } = _decorator;
 
@@ -16,7 +17,10 @@ const { ccclass, property } = _decorator;
 export class BoardView extends Component {
 
     @property(Prefab)
-    public tilePrefab: Node = null!;
+    public tilePrefab: Prefab = null!;
+
+    @property(TopHudView)
+    public topHud: TopHudView = null!;
 
     @property([SpriteFrame])
     public colors: SpriteFrame[] = [];
@@ -48,14 +52,30 @@ export class BoardView extends Component {
         this.input =
             new BoardInputHandler(
                 this.engine,
-                this.renderer
+                this.renderer,
+                this.updateHud.bind(this)
             );
 
         this.renderer.setClickHandler(
-            this.input.onTilePressed
-                .bind(this.input)
+            (row: number, col: number) => {
+
+                this.input.onTilePressed(row, col);
+
+                this.updateHud();
+            }
         );
 
         this.renderer.render();
+
+        this.updateHud();
+    }
+
+        private updateHud(): void {
+
+        this.topHud.render(
+            this.engine.moves,
+            this.engine.score,
+            this.engine.targetScore
+        );
     }
 }

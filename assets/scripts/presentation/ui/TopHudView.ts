@@ -20,7 +20,6 @@ extends Component {
     public goalLabel: Label = null!;
 
     public render(
-        score: number,
         moves: number,
         current: number,
         target: number

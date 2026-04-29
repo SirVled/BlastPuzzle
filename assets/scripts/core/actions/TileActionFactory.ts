@@ -19,6 +19,5 @@ export class TileActionFactory {
             default:
                 return new NormalBlastAction();
         }
-   
     }
 }
