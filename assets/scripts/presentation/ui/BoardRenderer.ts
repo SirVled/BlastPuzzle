@@ -72,6 +72,10 @@ export class BoardRenderer {
             });
     }
 
+    public setEngine(engine: GameEngine) {
+        this.engine = engine;
+    }
+
     public setClickHandler(
         handler:
         (row: number, col: number) => void

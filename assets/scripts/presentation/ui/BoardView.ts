@@ -10,6 +10,7 @@ import { GameEngine } from '../../core/engine/GameEngine';
 import { BoardRenderer } from './BoardRenderer';
 import { BoardInputHandler } from './BoardInputHandler';
 import { TopHudView } from '../ui/TopHudView';
+import { GameOverPopup } from '../ui/GameOverPopup';
 
 const { ccclass, property } = _decorator;
 
@@ -31,12 +32,16 @@ export class BoardView extends Component {
     @property(SpriteFrame)
     public rocketRow: SpriteFrame = null!;
 
+    @property(GameOverPopup)
+    public popup: GameOverPopup = null!;
+
     private engine =
-        new GameEngine();
+        new GameEngine(10, 10);
 
     private renderer!: BoardRenderer;
     private input!: BoardInputHandler;
 
+    private isGameOver = false
     start(): void {
 
         this.renderer =
@@ -53,7 +58,8 @@ export class BoardView extends Component {
             new BoardInputHandler(
                 this.engine,
                 this.renderer,
-                this.updateHud.bind(this)
+                this.updateHud.bind(this),
+                this.hasEndGameCheck.bind(this)
             );
 
         this.renderer.setClickHandler(
@@ -62,6 +68,8 @@ export class BoardView extends Component {
                 this.input.onTilePressed(row, col);
 
                 this.updateHud();
+
+                //this.hasEndGameCheck();
             }
         );
 
@@ -70,12 +78,59 @@ export class BoardView extends Component {
         this.updateHud();
     }
 
-        private updateHud(): void {
+    public restart(): void {
+
+        const size =
+            this.popup.getSelectedSize();
+
+        this.engine =
+            new GameEngine(size, size);
+
+        this.isGameOver = false;
+
+        this.input.setBlocked(false);
+
+        this.popup.hide();
+
+        this.renderer.setEngine(this.engine);
+        this.input.setEngine(this.engine);
+
+        this.renderer.render();
+
+        this.updateHud();
+    }
+
+    private updateHud(): void {
 
         this.topHud.render(
-            this.engine.moves,
-            this.engine.score,
-            this.engine.targetScore
+            this.engine.state
         );
+    }
+
+    private hasEndGameCheck(): boolean {
+        
+        if(this.isGameOver) {return true;}
+
+        // Win
+        if (this.engine.state.isWin()) {
+            this.popup.showWin(
+                this.engine.state.score,
+                this.engine.state.config.targetScore
+            );
+            this.isGameOver = true;
+            return true;
+        }
+
+        // Lose
+        if (this.engine.state.isLose()) {
+            this.popup.showLose(
+                this.engine.state.score,
+                this.engine.state.config.targetScore            
+            );
+            this.isGameOver = true;
+            return true;
+        }
+
+        return false;
     }
 }

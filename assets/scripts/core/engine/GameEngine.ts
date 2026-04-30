@@ -2,6 +2,7 @@ import { Board } from '../models/Board';
 import { Tile, TileKind } from '../models/Tile';
 import { TileColor } from '../models/Tile';
 import { TileActionFactory } from '../actions/TileActionFactory';
+import { GameState } from './GameState';
 
 export class GameEngine {
 
@@ -9,12 +10,7 @@ export class GameEngine {
 
     private nextId = 1;
 
-    public moves = 40;
-
-    public targetScore = 500;
-
-    public score = 0;
-
+    public state: GameState;
 
     private actionFactory =
         new TileActionFactory();
@@ -22,14 +18,20 @@ export class GameEngine {
     private pendingSpecials:
         number[] = [];
 
-    constructor() {
+    constructor(rows: number, cols: number) {
+
+        this.state = new GameState({
+            rows: rows,
+            cols: cols,
+            startMoves: rows + cols,
+            targetScore: rows * cols 
+        });
 
         this.board = {
-            rows: 10,
-            cols: 10,
+            rows: rows,
+            cols: cols,
             cells: []
         };
-
         this.createBoard();
     }
 
@@ -69,11 +71,10 @@ export class GameEngine {
         col: number
     ): void {
 
-        console.log(row, col)
-        if (this.moves <= 0) {
+        if (this.state.movesLeft <= 0) {
             return;
         }
-        
+
         const tile =
             this.board.cells[row][col];
 
@@ -89,7 +90,7 @@ export class GameEngine {
             this.enqueueSpecial(
                 tile.id
             );
-            this.moves--;
+            this.state.useMove();
             return;
         } 
 
@@ -106,8 +107,8 @@ export class GameEngine {
         console.log(points)
 
         if(points > 0) {
-            this.addScore(points)
-            this.moves--;
+            this.state.addScore(points)
+            this.state.useMove();
         }
 
         action.execute(
@@ -148,7 +149,7 @@ export class GameEngine {
         console.log(points)
         
         if(points > 0) {
-            this.addScore(points)
+            this.state.addScore(points)
         }
 
         action.execute(
@@ -391,22 +392,11 @@ export class GameEngine {
         return result;
     }
 
-    public addScore(groupSize: number): void {
-        this.score += groupSize;
-    }
-
-    public isWin(): boolean {
-        return this.score >= this.targetScore;
-    }
-
-    public isLose(): boolean {
-        return this.moves <= 0;
-    }
-
     public getNextId(): number {
 
         return this.nextId++;
     }
+    
 
     private randomColor():
         TileColor {
@@ -420,14 +410,14 @@ export class GameEngine {
 
         const roll = Math.random();
 
-        if (roll < 0.10) {
-            return 'bomb';       // 10%
+        if (roll < 0.05) {
+            return 'bomb';       
         }
 
-        if (roll < 0.17) {
-            return 'rocketRow';  // 7%
+        if (roll < 0.07) {
+            return 'rocketRow';  
         }
 
-        return 'normal';         // 83%
+        return 'normal';         
     }
 }

@@ -5,16 +5,29 @@ export class BoardInputHandler {
 
     private isBusy = false;
 
+    private isBlockTile = false;
+
     constructor(
         private engine: GameEngine,
         private renderer: BoardRenderer,
-        private handleScoreHud: () => void
+        private handleScoreHud: () => void,
+        private handleGameState: () => boolean
     ) {}
+
+    public setBlocked(isBlock: boolean) {
+        this.isBlockTile = isBlock;
+    }
+
+    public setEngine(engine: GameEngine) {
+        this.engine = engine;
+    }
 
     public async onTilePressed(
         row: number,
         col: number
     ): Promise<void> {
+
+        if(this.isBlockTile) {return;}
 
         if (this.isBusy) {
             return;
@@ -125,5 +138,6 @@ export class BoardInputHandler {
             
             this.handleScoreHud();
         }
+            this.isBlockTile = this.handleGameState();
     }
 }

@@ -4,7 +4,7 @@ import {
     Label,
     ProgressBar
 } from 'cc';
-
+import { GameState } from '../../core/engine/GameState';
 const { ccclass, property } =
     _decorator;
 
@@ -20,15 +20,13 @@ extends Component {
     public goalLabel: Label = null!;
 
     public render(
-        moves: number,
-        current: number,
-        target: number
+        state: GameState
     ): void {
 
         this.movesLabel.string =
-            `${moves}`;
+            `${state.movesLeft}`;
 
         this.goalLabel.string =
-            `${current}/${target}`;
+            `${state.score}/${state.config.targetScore}`;
     }
 }
