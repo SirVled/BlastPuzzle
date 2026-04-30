@@ -395,8 +395,7 @@ export class GameEngine {
     public getNextId(): number {
 
         return this.nextId++;
-    }
-    
+    }    
 
     private randomColor():
         TileColor {

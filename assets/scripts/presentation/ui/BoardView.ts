@@ -12,6 +12,10 @@ import { BoardInputHandler } from './BoardInputHandler';
 import { TopHudView } from '../ui/TopHudView';
 import { GameOverPopup } from '../ui/GameOverPopup';
 
+import { BoardShuffleService } from '../../core/engine/BoardShuffleService';
+import { ShuffleResult } from '../../core/models/ShuffleResult';
+
+
 const { ccclass, property } = _decorator;
 
 @ccclass('BoardView')
@@ -41,6 +45,8 @@ export class BoardView extends Component {
     private renderer!: BoardRenderer;
     private input!: BoardInputHandler;
 
+    private shuffleService!: BoardShuffleService;
+
     private isGameOver = false
     start(): void {
 
@@ -65,11 +71,33 @@ export class BoardView extends Component {
         this.renderer.setClickHandler(
             (row: number, col: number) => {
 
+                if (this.isGameOver) return;
+
                 this.input.onTilePressed(row, col);
 
                 this.updateHud();
 
-                //this.hasEndGameCheck();
+                const result =
+                    this.shuffleService.check();
+
+                if (result === ShuffleResult.NO_MOVES) {
+
+                    this.isGameOver = true;
+
+                    this.input.setBlocked(true);
+
+                    this.popup.showLose(
+                        this.engine.state.score,
+                        this.engine.state.config.targetScore
+                    );
+
+                    return;
+                }
+
+                if (result === ShuffleResult.SHUFFLED) {
+                    this.renderer.render();
+                }
+
             }
         );
 
@@ -98,6 +126,7 @@ export class BoardView extends Component {
         this.renderer.render();
 
         this.updateHud();
+        this.shuffleService.reset();
     }
 
     private updateHud(): void {
